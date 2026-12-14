@@ -1,4 +1,4 @@
-(function createIcons(source){
+(function createIcons(source,layoutHidden){
  const ns='http://www.w3.org/2000/svg';
  const art=new DOMParser().parseFromString(source,'image/svg+xml');
  const symbols=new Map([...art.querySelectorAll('symbol')].map(n=>[n.id,n]));
@@ -7,7 +7,7 @@
  const sidebar='.app-shell-left-panel,[data-app-shell-left-panel-appearance],[data-sidebar-navigation-root],'+rail;
  const header='[data-app-shell-page-header],[data-app-shell-inline-page-header],[data-app-shell-header-slot],[data-app-shell-main-titlebar],[data-thread-floating-chat-actions],.shell-header-controls,[data-window-titlebar]';
  const transcript='[data-turn-key],[data-message-author-role],[data-conversation-bubble],[data-final-response]';
- const excluded='[hidden],[inert],[aria-hidden=true],[role=dialog],[role=menu],[role=menuitem],pre,code,[contenteditable=true],.monaco-editor,.cm-editor,.xterm,[data-terminal],[data-diff-view],[data-diff],[class*="diff-view" i],[class*="code-editor" i],[data-mcp-app-scroll-host]:not(.thread-scroll-container)';
+ const excluded=layoutHidden+',dialog,[role=dialog],[role=alertdialog],[aria-modal=true],[role=menu],[role=menuitem],pre,code,[contenteditable=true],.monaco-editor,.cm-editor,.xterm,[data-terminal],[data-diff-view],[data-diff],[class*="diff-view" i],[class*="code-editor" i],[data-mcp-app-scroll-host]:not(.thread-scroll-container)';
  const send=/^(发送|发送消息|send|send message)$/i;
  const stop=/^(停止|中止|停止生成|停止响应|停止回复|停止运行|stop|stop generating|stop response|interrupt)$/i;
  const attach=/^(添加附件|添加文件|添加文件等|添加文件及更多内容|添加文件和更多内容|添加照片和文件|add files and more|add attachments?|add files|add photos (?:and|&) files)$/i;
@@ -263,12 +263,24 @@
   if(owner)items.add(owner);
   for(const item of node.querySelectorAll(control))items.add(item);
  }
+ const maskAttrs=['aria-hidden','data-aria-hidden','inert','data-inert-ed'];
+ const masked=new WeakSet();
  const observer=new MutationObserver(records=>{
-  const items=new Set();
+  const items=new Set(),checked=new Set();
   let removed=false;
   for(const r of records){
    const el=r.target;
    if(el.closest('[data-sun-icon]'))continue;
+   // A temporary mask does not change any icon. Avoid scanning the whole
+   // transcript on both edges of an overlay, even if it contains many turns.
+   if(r.type==='attributes'&&maskAttrs.includes(r.attributeName)){
+    if(checked.has(el))continue;
+    checked.add(el);
+    if(!el.matches(layoutHidden)&&el.matches('[aria-hidden=true][data-aria-hidden=true],[inert][data-inert-ed=true]')){
+     masked.add(el);continue;
+    }
+    if(masked.delete(el)&&!el.matches(layoutHidden))continue;
+   }
    // Our own SVG insertions have already been processed. Native replacements
    // and removals still need reconciliation.
    if(r.type==='childList'&&!r.removedNodes.length&&r.addedNodes.length&&
@@ -306,7 +318,7 @@
   }
   renderAll(items);
   observer.observe(document.body,{subtree:true,childList:true,attributes:true,
-   attributeFilter:['aria-label','aria-labelledby','aria-expanded','aria-pressed','aria-busy','aria-hidden','title','data-tooltip','hidden','inert','data-sidebar-destination',
+   attributeFilter:['aria-label','aria-labelledby','aria-expanded','aria-pressed','aria-busy',...maskAttrs,'title','data-tooltip','hidden','data-sidebar-destination',
     'data-sidebar-project-mode','data-sidebar-project-expandable','data-custom-icon','data-avatar','data-brand-icon','data-turn-action-width','data-dictation-button','data-composer-voice-start','data-composer-navigation-target','data-dictation-view','data-dictation-restoring','data-dictation-recording-controls']});
  }
  contrast.addEventListener('change',refresh);

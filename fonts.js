@@ -1,4 +1,4 @@
-(function createFonts({families,originals={},defaults,css,mascot,sample,study,privateOutput,onWhisper,onIconStyle,onRoomStyle,onContext,backgroundPercent,previewScene,createPreviewPet,testComposer}){
+(function createFonts({layoutHidden,families,originals={},defaults,css,mascot,sample,study,privateOutput,onWhisper,onIconStyle,onRoomStyle,onContext,backgroundPercent,previewScene,createPreviewPet,testComposer}){
 
  function resolveLanguage(choice){
   if(choice==='en'||choice==='zh-CN')return choice;
@@ -680,7 +680,7 @@
  }
  const ids=['code-font-size','ui-font-size','code-font','font-family','content-font','mode','reduced-motion','theme'];
  function visibleSlot(node){
-  if(node.closest('[hidden],[inert],[aria-hidden=true],[data-app-shell-active-page=false]'))return false;
+  if(node.closest(layoutHidden))return false;
   const rect=node.getBoundingClientRect();
   return rect.width>0&&rect.height>0&&rect.right>0&&rect.left<innerWidth&&node.checkVisibility({visibilityProperty:true});
  }
