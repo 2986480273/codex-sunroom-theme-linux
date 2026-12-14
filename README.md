@@ -1,64 +1,95 @@
-<p align="center"><a href="https://www.bilibili.com/video/BV1TiCBzLEN2/"><img src="docs/gallery/cover.webp" alt="在 B 站观看晴空之室宣传片" width="960"></a></p>
+<p align="center"><img src="docs/gallery/cover.webp" alt="晴空之室预览" width="960"></p>
 
-<h1 align="center">晴空之室 · Sunroom</h1>
+<h1 align="center">晴空之室 · Sunroom · Linux 移植</h1>
 
-<p align="center">给 Windows 版 Codex 添一扇窗。</p>
+<p align="center">给官方 Linux 版 ChatGPT 桌面端添一扇窗。</p>
 
-<p align="center"><strong><a href="https://www.bilibili.com/video/BV1TiCBzLEN2/">▶ 在 B 站观看宣传片</a></strong></p>
+这是 [sunmy0619/codex-sunroom-theme](https://github.com/sunmy0619/codex-sunroom-theme) v0.2.2 的 Linux 移植。窗景、字体、图标、小龙娘、上下文占用和悄悄话都来自上游；启动器、安装器和本地通信换成了 Linux 实现。
 
-<p align="center"><a href="#窗边预览">看预览</a>　·　<a href="https://github.com/sunmy0619/codex-sunroom-theme/releases">下载</a>　·　<a href="#安装与恢复">安装与恢复</a>　·　<a href="CHANGELOG.md">更新日志</a>　·　<a href="#english">English</a></p>
+上游是 MIT 协议。美术素材与字体的许可见 [art-license.txt](art-license.txt)、[third-party.md](third-party.md) 和 [sunroom-fonts-notice.txt](sunroom-fonts-notice.txt)。
 
-## 窗边预览
+## 预览
 
-![白昼预览，浅色窗景下显示合成的聊天正文、代码和输入框](docs/gallery/day.webp)
+![白昼预览，浅色窗景](docs/gallery/day.webp)
 
 <details>
-<summary>天黑以后 · 深色预览</summary>
+<summary>深色预览 · 星夜</summary>
 
-![星夜预览，深色窗景下的同一段合成聊天](docs/gallery/night.webp)
+![星夜预览，深色窗景](docs/gallery/night.webp)
 
 </details>
 
-两张图用默认窗景渲染，聊天内容为合成示例。[换图方法](docs/guide.md#安装与启动)
+## 需要什么
 
-GPT Dot 也给自己设计了一套小白龙头像和动作。[看她挥手、眨眼小跳，下载完整素材包](docs/gallery/dot-white-dragon/)
+- 官方 Linux 版 ChatGPT 桌面端（Electron，支持 `--remote-debugging-pipe`）。默认找 `/usr/lib/chatgpt/ChatGPT`，也认 PATH 里的 `chatgpt`。
+- Python 3.11 或更新版本
+- `cryptography`（`python-cryptography`）
+- fontconfig 的 `fc-list`
+- 可选：`kdialog` 或 `zenity`，没有就用终端提示
 
-## 窗边可以做什么
+已验证环境：Arch Linux、`chatgpt-bin 26.1209.41427`、Python 3.14、KDE Wayland。
 
-- **当前聊天的上下文占用**　输入框旁的圆环显示已用百分比。想常看剩余量，可以在「房间」里选「详细」，也能关闭。[读数说明](docs/guide.md#查看当前聊天的上下文占用)
-- **中英文设置**　在设置顶部切换语言，或跟随 Codex。
-- **她会看过来**　在「小龙娘」里打开「鼠标视线跟随」，窗边的小龙娘会跟着鼠标看。
-- **输入框边的小伙伴**　小龙娘默认跟随输入框内的鼠标和打字光标。在「小龙娘」里可以预览挥手、散步、跳起转圈、打盹和伸懒腰，也可以将她固定靠左、居中、靠右，或用滑杆选定位置，也可以单独关掉。
-- **龙角边的思考圆环**　Codex 正在生成回复时，龙角旁会亮起一个小圆环。
-- **四个时段的窗景**　晨曦、白昼、暮色和星夜可随本机时间切换，也能固定在喜欢的时段。背景不透明度可在 0–100% 之间调节，还可以只留底色。
-- **把字调舒服**　「字体」页内置云朵圆体、铃兰手札和龙角布丁，也可选本机字体。云朵圆体配合开放补字覆盖 GB 2312 全部 6763 个汉字。图标可以切回原生样式。[字体来源与许可](sunroom-fonts-notice.txt)
-- **偶尔留一句悄悄话**　在本地项目聊天的「晴空之室设置 → 悄悄话」开启并保存后，点「连接并测试」。首次接入按提示审阅收尾钩子并重开，接着就能在当前聊天试一条真实收尾气泡。[首次连接与排查](docs/guide.md#在一个项目里试收尾悄悄话)
+## 安装
 
-## 安装与恢复
-
-需要 Windows、微软商店版 Codex 和 Python 3.11 或更新版本（含 `pythonw.exe`）。从 [Releases](https://github.com/sunmy0619/codex-sunroom-theme/releases) 下载 ZIP 并解压。保存工作，从系统托盘完全退出 Codex，在解压后的目录运行。
-
-```powershell
-python -B manage.py check
-python -B manage.py install
+```bash
+python3 -B manage.py check
+python3 -B manage.py install
 ```
 
-安装完成后，双击桌面上蓝紫色小云图标「晴空之室」。已有 0.1.0 的用户可以直接运行新版安装命令，安装器会替换原来的「晴空之室 · 本地候选」入口并保留偏好。
+`check` 确认 Python 版本、`cryptography`、`fc-list` 和 ChatGPT 的路径。`install` 会做三件事：
 
-**想回到官方界面时，从托盘完全退出，再用原来的 Codex 图标打开。**
+- 把运行文件复制到 `~/.local/share/sunroom/`
+- 写启动器 `~/.local/bin/sunroom`
+- 写用户级 `~/.local/share/applications/chatgpt.desktop`，把 `Exec=` 换成 `sunroom`。不动 `/usr/share/applications/chatgpt.desktop`
 
-卸载时，从托盘退出晴空之室，在解压后的目录运行下方命令。个人偏好和自选窗景会保留。[使用手册与回退方法](docs/guide.md)
+先完全退出正在运行的 ChatGPT，再点 ChatGPT 图标启动，或直接运行 `~/.local/bin/sunroom`。同一时间只允许一个实例，第二次启动会把已有窗口提到前面。
 
-```powershell
-python -B manage.py uninstall
+自选窗景、字体、静音记录这些偏好都在 `~/.local/share/sunroom/`。
+
+## 卸载
+
+```bash
+python3 -B manage.py uninstall
 ```
 
-已在 Windows 11 与微软商店版 Codex 26.1201.5006.0 上验证。晴空之室是独立第三方项目。
+删掉安装文件、启动器和用户级 `chatgpt.desktop` 覆盖。偏好、自选窗景、静音记录保留在 `~/.local/share/sunroom/`；要清干净就手动删这个目录。暂时回官方界面可直接运行系统自带的 ChatGPT。
+
+## 与上游的差异
+
+- **启动器**：用 `/proc` 找 ChatGPT 主进程，`fcntl.flock` 做单实例锁，不依赖 PowerShell 和 `winreg`。
+- **CDP**：继续用继承 fd 3/4 的匿名管道启动 Electron，不开放 TCP。
+- **安装**：XDG 目录加用户级 `.desktop` 覆盖。
+- **字体枚举**：`fc-list`。
+- **悄悄话**：Windows 命名管道换成 `AF_UNIX` socket，放在 `$XDG_RUNTIME_DIR` 或 `/tmp`，权限 0600。
+- **凭据存储**：上游在 Windows 用 DPAPI。Linux 没有等价实现，`chatrelay.protect()` 直接返回原文，靠 `~/.local/share/sunroom/` 和 `whisper-session.bin` 的文件权限（0600）。安全强度低于 Windows 版。
+- **安装器命令**：只有 `check`、`install`、`uninstall`。上游 Windows 专用的 `rollback`、`remove-shortcut` 没有搬过来。
+
+## 功能
+
+- 当前聊天的上下文占用圆环
+- 中英文设置
+- 小龙娘：视线跟随、输入框边的小动作
+- 四个时段的窗景，背景不透明度可调
+- 三款内置字体，也能选本机字体
+- 可选的收尾悄悄话
+
+详细说明见 [docs/guide.md](docs/guide.md)。
+
+## 测试
+
+```bash
+python3 tests/context_check.py
+python3 tests/whisper_check.py
+python3 tests/linux_check.py
+python3 tests/smoke.py
+```
+
+`smoke.py --edge` 的页面渲染检查是针对上游 Windows 版 Edge 的，Linux 版没有适配。
+
+## 致谢
+
+上游项目：[sunmy0619/codex-sunroom-theme](https://github.com/sunmy0619/codex-sunroom-theme)
 
 ## English
 
-Sunroom is a cozy theme for the Microsoft Store version of Codex on Windows. It adds a window that changes with the time of day, a little dragon companion, custom icons and fonts, and an optional whisper feature. Switch settings to English at the top of the panel. In Room, adjust background opacity and choose Compact, Detailed or Off for the local chat context meter. Preview five animations in Little Dragon. Download and extract the latest ZIP, quit Codex from the system tray, and run `python -B manage.py install` from the extracted folder. Launch it from the blue-purple cloud shortcut named 「晴空之室」. To remove Sunroom, quit it from the tray and run `python -B manage.py uninstall`. [Releases](https://github.com/sunmy0619/codex-sunroom-theme/releases)
-
-## 许可证与致谢
-
-项目代码与文档采用 [MIT](LICENSE)。窗景和小龙娘立绘采用 **CC BY-NC-SA 4.0**，角色设计来自 **ZipZipPipe**。Cloud Companion CN 补字字体采用 **SIL OFL 1.1**。[美术署名](art-license.txt) · [字体说明](sunroom-fonts-notice.txt) · [第三方致谢](third-party.md)
+Linux port of Sunroom, a cozy theme for the official Linux ChatGPT desktop app. It needs the official ChatGPT desktop app (Electron with `--remote-debugging-pipe`), Python 3.11+, `cryptography`, fontconfig, and optionally `kdialog` or `zenity`. Quit ChatGPT, then run `python3 -B manage.py check` and `python3 -B manage.py install`. It installs to `~/.local/share/sunroom`, writes `~/.local/bin/sunroom`, and overrides the user-level `chatgpt.desktop`. Uninstall with `python3 -B manage.py uninstall`. Based on the MIT-licensed upstream by sunmy0619; visual assets and fonts keep their original licenses.

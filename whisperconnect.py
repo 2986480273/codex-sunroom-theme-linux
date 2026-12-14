@@ -22,9 +22,16 @@ def local_file(path):
         info = path.lstat()
     except FileNotFoundError:
         return None
-    if info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT or not stat.S_ISREG(info.st_mode):
+    if stat.S_ISLNK(info.st_mode) or not stat.S_ISREG(info.st_mode):
         raise ConnectionIssue('special-file')
     return path.read_bytes()
+
+
+def redirected(path):
+    try:
+        return stat.S_ISLNK(path.lstat().st_mode)
+    except FileNotFoundError:
+        return False
 
 
 def settings(raw):
@@ -45,8 +52,9 @@ def project_for(chat, home, config):
     projects = {Path(os.path.realpath(name).removeprefix('\\\\?\\')): prefs.get('trust_level')
                 for name, prefs in config.get('projects', {}).items()}
     project = next((p for p in (cwd, *cwd.parents) if p in projects), None)
-    if (not project or projects[project] != 'trusted' or not project.is_dir() or not project.drive
-        or project.drive.startswith('\\\\') or project == Path(project.anchor)):
+    if (not project or projects[project] != 'trusted' or not project.is_dir()
+            or project == Path(project.anchor)
+            or (os.name == 'nt' and (not project.drive or project.drive.startswith('\\\\')))):
         raise ConnectionIssue('untrusted-project')
     return project, cwd
 
@@ -60,7 +68,7 @@ def configure(project, cwd, home, user, python, script):
     original = None
     servers, hooks = [], []
     for folder in dict.fromkeys(layers):
-        if folder.exists() and folder.lstat().st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+        if redirected(folder):
             raise ConnectionIssue('redirected-config')
         raw = local_file(folder / 'config.toml')
         if folder == target:
@@ -132,7 +140,9 @@ def connect(chat):
         home = Path(os.environ.get('CODEX_HOME') or Path.home() / '.codex')
         user = settings(local_file(home / 'config.toml'))
         project, cwd = project_for(chat, home, user)
-        return configure(project, cwd, home, user, Path(sys.executable).with_name('python.exe'),
+        python = (Path(sys.executable).with_name('python.exe')
+                  if os.name == 'nt' else Path(sys.executable))
+        return configure(project, cwd, home, user, python,
                          Path(__file__).resolve().with_name('whisper.py'))
     except ImportError:
         return 'missing-crypto'

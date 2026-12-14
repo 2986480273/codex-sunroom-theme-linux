@@ -3,6 +3,7 @@ import ctypes as C
 import functools
 import json
 import os
+import subprocess
 from pathlib import Path
 import tempfile
 
@@ -23,6 +24,21 @@ def valid_name(value):
 
 @functools.lru_cache(maxsize=1)
 def inventory():
+    if os.name != 'nt':
+        result = {}
+        try:
+            completed = subprocess.run(['fc-list', '--format', '%{family}\n'],
+                                       capture_output=True, text=True, timeout=15)
+        except (OSError, subprocess.SubprocessError):
+            return []
+        for line in completed.stdout.splitlines():
+            names = []
+            for name in (part.strip() for part in line.split(',')):
+                if name and valid_name(name) and name not in names:
+                    names.append(name)
+            if names:
+                result.setdefault(names[0], names)
+        return list(result.values())
     # GDI+ can return localized aliases for the same installed family.
     result = {}
     try:

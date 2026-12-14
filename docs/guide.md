@@ -1,16 +1,16 @@
 # 晴空之室使用手册
 
-晴空之室是 Windows 上用于微软商店版 Codex 的独立外观项目。它给聊天区添了一扇窗、三款字体与可选互动，可以通过专属快捷方式启动。项目代码与文档采用 MIT。[许可证](../LICENSE) · [素材来源与第三方致谢](../third-party.md)
+晴空之室是 Linux 上用于官方 ChatGPT 桌面端的独立外观项目，移植自 [sunmy0619/codex-sunroom-theme](https://github.com/sunmy0619/codex-sunroom-theme) v0.2.2。它给聊天区添了一扇窗、三款字体与可选互动，通过专属入口启动。项目代码与文档采用 MIT。[许可证](../LICENSE) · [素材来源与第三方致谢](../third-party.md)
 
 ## 安装与启动
 
-1. 需要 Windows、微软商店发布的 Codex 和 Python 3.11 或更新版本，且 Python 安装包含 `pythonw.exe`。下载并解压发行版 ZIP，在解压后的目录运行 `python -B manage.py check` 检查依赖。[GitHub Releases](https://github.com/sunmy0619/codex-sunroom-theme/releases)
-2. 保存当前工作，从 Codex 托盘菜单完全退出。运行 `python -B manage.py install` 后，双击桌面上的蓝紫色小云图标「晴空之室」。主题安装在 `%LOCALAPPDATA%\SunroomCandidate`，运行时使用当前 Windows 用户权限。
+1. 需要官方 Linux 版 ChatGPT 桌面端、Python 3.11 或更新版本、`cryptography` 和 `fc-list`（fontconfig）。在仓库目录运行 `python3 -B manage.py check` 检查依赖。
+2. 保存当前工作，完全退出 ChatGPT。运行 `python3 -B manage.py install` 后，点 ChatGPT 图标或运行 `~/.local/bin/sunroom`。主题安装在 `~/.local/share/sunroom`，用户级桌面入口 `~/.local/share/applications/chatgpt.desktop` 的 `Exec=` 会指向 `~/.local/bin/sunroom`，系统包里的原入口不动。
 3. 默认使用晴空之室的窗景和小龙娘。可以在设置中选本机字体、原生图标、背景浓度，或使用「仅底色」。若想本机换窗景，将自己的 PNG 存为安装目录下的 `local-art.png`，退出并重开专属入口。支持 10 MiB 以内、长宽均不超过 4096 像素的 PNG。自选图按比例静态摆放。移走 `local-art.png` 即可恢复默认窗景。
 
 设置顶部可选择跟随 Codex、中文或英文。「房间」页提供背景不透明度滑杆，0% 只留底色，100% 完整显示背景。拖动时可预览，点「保存」后应用。环境动效和风力也在这里调节。
 
-在「晴空之室设置 → 小龙娘」中，可以预览挥手、散步、跳起转圈、打盹和伸懒腰，也可以开启「鼠标视线跟随」或调整角色动态。输入框小龙娘默认选择「跟随光标」，会随框内鼠标、打字或方向键移动。也可以固定靠左、居中、靠右，或用「手动调节」滑杆选定位置，也可以单独关掉。关闭 Windows「辅助功能 → 视觉效果 → 动画效果」时，主题会遵循系统的减少动态效果设置。兼容性已在 Windows 11 与微软商店版 Codex 26.1201.5006.0 上验证。
+在「晴空之室设置 → 小龙娘」中，可以预览挥手、散步、跳起转圈、打盹和伸懒腰，也可以开启「鼠标视线跟随」或调整角色动态。输入框小龙娘默认选择「跟随光标」，会随框内鼠标、打字或方向键移动。也可以固定靠左、居中、靠右，或用「手动调节」滑杆选定位置，也可以单独关掉。桌面环境开启减少动态效果时，主题会遵循该设置。兼容性已在 Arch Linux 与 `chatgpt-bin 26.1209.41427` 上验证。
 
 ## 查看当前聊天的上下文占用
 
@@ -26,59 +26,54 @@
 
 | 要做的事 | 操作 |
 | --- | --- |
-| 暂时回到官方界面 | 从托盘退出后，使用原来的 Codex 官方入口。 |
-| 升级到新版 | 退出晴空之室，在新版解压后的目录运行 `python -B manage.py install`。 |
-| 回退一版 | 完全退出，在发行版解压后的目录运行 `python -B manage.py rollback`。偏好和自选窗景会保留。 |
-| 仅移除桌面快捷方式 | 运行 `python -B manage.py remove-shortcut`。 |
-| 卸载主题 | 完全退出后运行 `python -B manage.py uninstall`。个人偏好、自选图、聊天静音和备份默认保留。 |
-| 清除主题数据及备份 | 先退出并卸载。备份所需内容后，手动删除 `%LOCALAPPDATA%\SunroomCandidate`。 |
-| 关闭早期 CloudWindow 透明叠层 | 用旧版自带的「关闭自动加载」和退出入口处理。这是独立操作。 |
+| 暂时回到官方界面 | 完全退出后，使用系统自带的 ChatGPT 入口，或运行 `chatgpt`。 |
+| 升级到新版 | 退出晴空之室，在新版目录运行 `python3 -B manage.py install`。 |
+| 卸载主题 | 完全退出后运行 `python3 -B manage.py uninstall`。个人偏好、自选图、聊天静音默认保留。 |
+| 清除主题数据 | 先退出并卸载。备份所需内容后，手动删除 `~/.local/share/sunroom`。 |
 
-安装器会校验运行文件、已有快捷方式和安装记录。遇到来源不明的同名文件时会停止，普通写入错误会尝试恢复本次已写文件。如果安装突然中断，请先保留安装目录与回退备份，再检查文件状态。
-
-早期日常试用版有独立的安装目录和桌面入口。如需迁移偏好，退出两个版本后，可将试用版的 `fonts.v1.json` 复制到当前主题的安装目录。
+安装器会先确认运行文件齐全，缺文件会直接报错退出，不改动现有安装。
 
 ## 在一个项目里试收尾悄悄话
 
-打开一条已有消息的本地项目聊天，在「晴空之室设置 → 悄悄话」开启总开关和「回答后说一句」，保存后点 **连接并测试**。请留出空输入框。按钮会为当前受信任项目补上缺少的 MCP 和 Stop 钩子配置。若提示已写入配置，请到 Codex 的「设置 → Hooks」审阅钩子，从托盘完全退出，再用晴空之室打开同一聊天，重新点一次。
+打开一条已有消息的本地项目聊天，在「晴空之室设置 → 悄悄话」开启总开关和「回答后说一句」，保存后点 **连接并测试**。请留出空输入框。按钮会为当前受信任项目补上缺少的 MCP 和 Stop 钩子配置。若提示已写入配置，请到 Codex 的「设置 → Hooks」审阅钩子，完全退出 ChatGPT，再用晴空之室打开同一聊天，重新点一次。
 
 项目已配置时，按钮会在本聊天发送一条带随机云印的测试消息，使用一次模型对话。输入框只显示尚未采纳的自动建议时，可以直接测试。已采纳的建议、手写草稿、已添加的附件和正在执行的任务都会让测试暂停。等回答结束后，留意龙角旁或设置入口附近的云朵。设置页会在看得见对应气泡时显示「测试气泡已显示」。
 
 ### 手动接入与排查
 
 1. 从桌面的「晴空之室」进入你自己的受信任项目。在「晴空之室设置 → 悄悄话」开启总开关，打开「回答后说一句」，并确认「仅静音本次聊天」已关闭。「工作中插话」可以继续关闭。
-2. 在 PowerShell 运行下面两行。第一行检查当前 Python 能加载悄悄话使用的加密库，第二行显示已安装脚本的完整路径。若第一行报缺少 cryptography，请先为同一个 Python 安装该包。
+2. 在终端运行下面两行。第一行检查当前 Python 能加载悄悄话使用的加密库，第二行显示已安装脚本的完整路径。若第一行报缺少 cryptography，请先为同一个 Python 安装该包。
 
-   ```powershell
-   python -I -c "import cryptography, sys; print(sys.executable)"
-   (Resolve-Path "$env:LOCALAPPDATA/SunroomCandidate/whisper.py").Path.Replace('\','/')
+   ```bash
+   python3 -I -c "import cryptography, sys; print(sys.executable)"
+   readlink -f ~/.local/share/sunroom/whisper.py
    ```
 
-3. 在这个项目的 `.codex/config.toml` 中加入下面两项。保留原有配置，已经接入过的项目先检查是否有同一服务或收尾钩子。将两处 `C:/示例/whisper.py` 替换为第二行输出的路径。示例假定 Codex 能通过 PATH 找到上一步验证过的 `python`。
+3. 在这个项目的 `.codex/config.toml` 中加入下面两项。保留原有配置，已经接入过的项目先检查是否有同一服务或收尾钩子。将两处 `/home/示例/.local/share/sunroom/whisper.py` 替换为第二行输出的路径。示例假定 Codex 能通过 PATH 找到上一步验证过的 `python3`。
 
    ```toml
    [mcp_servers.sunroom_whisper]
-   command = 'python'
-   args = ['-I', '-B', 'C:/示例/whisper.py', '--daily']
+   command = 'python3'
+   args = ['-I', '-B', '/home/示例/.local/share/sunroom/whisper.py', '--daily']
    enabled_tools = ['whisper']
 
    [[hooks.Stop]]
    [[hooks.Stop.hooks]]
    type = 'command'
-   command = 'python -I -B "C:/示例/whisper.py" --finished'
+   command = 'python3 -I -B "/home/示例/.local/share/sunroom/whisper.py" --finished'
    timeout = 5
    ```
 
-4. 在 Codex 的「设置 → Hooks」或输入框的「审阅钩子」入口中，核对项目和命令。确认指向你刚检查的 `whisper.py --finished` 后，选择信任。**保存工作，从系统托盘完全退出 Codex，再双击桌面的「晴空之室」打开同一项目。**
+4. 在 Codex 的「设置 → Hooks」或输入框的「审阅钩子」入口中，核对项目和命令。确认指向你刚检查的 `whisper.py --finished` 后，选择信任。**保存工作，完全退出 ChatGPT，再运行 `~/.local/bin/sunroom` 打开同一项目。**
 5. 发一句「试一下收尾气泡」。等本轮回答结束，留意背景小龙娘的龙角旁和侧栏「晴空之室设置」附近。空间不足时可能出现「有一句悄悄话」按钮，点开即可阅读。**以亲眼看到这轮气泡为测试通过。** 平常是否发言由模型按对话内容决定。
 
-若 Codex 找不到 `sunroom_whisper`，先确认聊天所在的项目就是配置文件所在的受信任项目。若工具回报 `received` 却没有气泡，检查「回答后说一句」、聊天静音、钩子信任，以及是否从托盘完全退出后用主题快捷方式重开。重装后还应核对两处脚本路径是否仍然有效。
+若 Codex 找不到 `sunroom_whisper`，先确认聊天所在的项目就是配置文件所在的受信任项目。若工具回报 `received` 却没有气泡，检查「回答后说一句」、聊天静音、钩子信任，以及是否完全退出后用 `~/.local/bin/sunroom` 重开。重装后还应核对两处脚本路径是否仍然有效。
 
 ## 权限、隐私和悄悄话
 
-主题通过独立入口启动 Codex。悄悄话默认关闭，需要主动完成本地接入才会发言。你可以单独静音当前聊天，也可以随时关闭总开关。
+主题通过独立入口启动 ChatGPT。悄悄话默认关闭，需要主动完成本地接入才会发言。你可以单独静音当前聊天，也可以随时关闭总开关。
 
-启动器检验商店版身份，使用继承的匿名 CDP 管道和接受的应用页面地址，在隔离世界载入主题。专属入口用于创建这条管道。开发者工具没有通过 TCP 开放，商店应用目录保持原样。外观识别使用控件、视口和活动状态。控件或页面标记失效时保留官方页面，退出后可直接使用官方入口。
+启动器找到官方 Linux 版 ChatGPT 可执行文件，用继承 fd 3/4 的匿名 CDP 管道启动它，只接受已知的应用页面地址，在隔离世界载入主题。专属入口用于创建这条管道。开发者工具没有通过 TCP 开放，系统包里的文件保持原样。外观识别使用控件、视口和活动状态。控件或页面标记失效时保留官方页面，退出后可直接使用官方入口。
 
 悄悄话属于实验功能，默认关闭。「连接并测试」会检查本地配置，并在当前受信任项目的 `.codex/config.toml` 中补齐所需条目。`whisper.py --daily` 向模型提供悄悄话工具，`whisper.py --finished` 在本轮正常结束时传递收尾信号。要彻底撤销接入，先关闭悄悄话，再从配置中移除 `sunroom_whisper` 服务和调用该脚本的 Stop 钩子，清理对应的钩子信任记录。相关 MCP 进程随宿主关闭。
 
@@ -88,11 +83,11 @@
 
 ## 常见问题与离线验证
 
-- 专属入口提示已有 Codex 时，请先保存工作并从托盘彻底退出，或取消以保留当前窗口。
+- 专属入口提示 ChatGPT 仍在运行时，请先保存工作并完全退出 ChatGPT，或取消以保留当前窗口。
 - 在「晴空之室设置 → 字体」可为界面或正文选择云朵圆体、铃兰手札和龙角布丁。三款字随主题加载。云朵圆体配合资源圆体补字覆盖 GB 2312 全部 6763 个汉字，另外两款各是 70 字符试样。缺字由本机字体补齐，代码可继续跟随 Codex 的等宽字体。[字体来源与许可](../sunroom-fonts-notice.txt)
 - 默认窗景和小龙娘的来源与许可见[美术署名](../art-license.txt)。
-- 复制此目录至新的中文或空格路径，运行 `python -B tests/smoke.py` 和 `python -B tests/install_check.py`。前者核对可离线装配的运行文件，可用 `--edge` 指定系统安装的 Edge 可执行文件测合成页面。后者仅在临时目录验证真实快捷方式、故障回退和偏好保留。
+- 运行 `python3 -B tests/smoke.py` 和 `python3 -B tests/linux_check.py`。前者核对可离线装配的运行文件，后者在临时目录验证安装、卸载、单实例锁和进程探测。
 
 ## 版本说明
 
-`v0.1.0` 是晴空之室的首个公开发行版。每个版本的下载和变更记录见 [GitHub Releases](https://github.com/sunmy0619/codex-sunroom-theme/releases)。
+Linux 移植基于上游 `v0.2.2`，变更记录见 [CHANGELOG.md](../CHANGELOG.md)；上游每个版本的下载和变更记录见 [GitHub Releases](https://github.com/sunmy0619/codex-sunroom-theme/releases)。

@@ -1,5 +1,4 @@
 """One launcher-owned, current-user encrypted endpoint for the ordinary room."""
-import ctypes
 import hashlib
 import json
 import os
@@ -9,7 +8,6 @@ import tempfile
 import threading
 import time
 from collections import OrderedDict
-from ctypes import wintypes
 from pathlib import Path
 from uuid import UUID
 
@@ -17,37 +15,24 @@ from chatmute import ChatMute
 from whisper import Relay, clean, valid_id
 
 
-class Blob(ctypes.Structure):
-    _fields_ = [('size', wintypes.DWORD), ('data', ctypes.c_void_p)]
-
-
 def protect(raw, decrypt=False):
-    source = ctypes.create_string_buffer(raw)
-    data = Blob(len(raw), ctypes.cast(source, ctypes.c_void_p))
-    out = Blob()
-    api = ctypes.windll.crypt32.CryptUnprotectData if decrypt else ctypes.windll.crypt32.CryptProtectData
-    if not api(ctypes.byref(data), None, None, None, None, 1, ctypes.byref(out)):
-        raise OSError('Current-user endpoint unavailable')
-    try:
-        return ctypes.string_at(out.data, out.size)
-    finally:
-        ctypes.windll.kernel32.LocalFree(ctypes.c_void_p(out.data))
+    # The endpoint file is private to the current user (0600 in a 0700 home
+    # directory), so no DPAPI-equivalent is needed on Linux.
+    return raw
 
 
 def live_process(pid):
     if type(pid) is not int or not 0 < pid < 2**32:
         return None
-    kernel=ctypes.windll.kernel32
-    kernel.OpenProcess.restype=wintypes.HANDLE
-    handle=kernel.OpenProcess(0x1000 | 0x100000,False,pid)
-    if not handle:return None
-    handle=wintypes.HANDLE(handle)
     try:
-        stamps=[wintypes.FILETIME() for _ in range(4)]
-        if kernel.WaitForSingleObject(handle,0)!=258 or not kernel.GetProcessTimes(handle,*(ctypes.byref(t) for t in stamps)):
+        with open(f'/proc/{pid}/stat', 'rb') as handle:
+            data = handle.read()
+        fields = data[data.rfind(b')') + 2:].split()
+        if not fields or fields[0] == b'Z':
             return None
-        return stamps[0].dwHighDateTime<<32 | stamps[0].dwLowDateTime
-    finally:kernel.CloseHandle(handle)
+        return int(fields[19])  # starttime (clock ticks since boot)
+    except (OSError, ValueError, IndexError):
+        return None
 
 
 def endpoint(folder):

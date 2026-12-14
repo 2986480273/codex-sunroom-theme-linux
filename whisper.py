@@ -1,5 +1,5 @@
 """Opt-in experimental relay. No desktop event source is assumed or installed."""
-import json, re, os, sys, time, secrets, threading, queue
+import json, re, os, sys, time, secrets, threading, queue, tempfile
 from pathlib import Path
 from multiprocessing.connection import Listener, Client
 
@@ -115,14 +115,17 @@ class Gate:
 
 
 class Relay:
- """Authenticated local Windows pipe. JSON bytes only, no pickle or file mailbox."""
+ """Authenticated local Unix socket. JSON bytes only, no pickle or file mailbox."""
  def __init__(self,gate,mode,working=False):
   self.working=working
   self.encrypted=False
   if mode not in ('often','natural','sometimes'):raise ValueError('disabled')
   self.gate=gate;self.mode=mode;self.secret=secrets.token_bytes(32)
-  self.addr=r'\\.\pipe\sunroom-'+secrets.token_hex(20)
-  self.listener=Listener(self.addr,family='AF_PIPE',authkey=self.secret)
+  runtime=os.environ.get('XDG_RUNTIME_DIR') or tempfile.gettempdir()
+  self.addr=os.path.join(runtime,'sunroom-'+secrets.token_hex(20)+'.sock')
+  self.listener=Listener(self.addr,family='AF_UNIX',authkey=self.secret)
+  try:os.chmod(self.addr,0o600)
+  except OSError:pass
   self.closed=False
   self.worker=threading.Thread(target=self.serve,daemon=True);self.worker.start()
  def environment(self):
@@ -144,9 +147,11 @@ class Relay:
  def close(self):
   self.closed=True;self.gate.clear()
   try:
-   with Client(self.addr,family='AF_PIPE',authkey=self.secret):pass
+   with Client(self.addr,family='AF_UNIX',authkey=self.secret):pass
   except (OSError,EOFError):pass
   self.worker.join(1);self.listener.close()
+  try:os.unlink(self.addr)
+  except OSError:pass
 
 def seal(secret,raw):
  import hmac
@@ -167,8 +172,8 @@ def post(packet,settings=None):
  def run():
   try:
    addr=settings['SUNROOM_PIPE']
-   if not re.fullmatch(r'\\\\\.\\pipe\\sunroom-[0-9a-f]{40}',addr):return
-   with Client(addr,family='AF_PIPE',authkey=bytes.fromhex(settings['SUNROOM_KEY'])) as c:
+   if not re.fullmatch(r'/(?:[\w.-]+/)*sunroom-[0-9a-f]{40}\.sock',addr):return
+   with Client(addr,family='AF_UNIX',authkey=bytes.fromhex(settings['SUNROOM_KEY'])) as c:
     raw=json.dumps(packet).encode()
     if settings.get('SUNROOM_SEALED')=='1':raw=seal(bytes.fromhex(settings['SUNROOM_KEY']),raw)
     c.send_bytes(raw)
