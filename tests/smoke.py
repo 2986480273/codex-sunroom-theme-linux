@@ -53,14 +53,14 @@ article{padding:32px}footer{height:100px;width:82%;margin:90px auto}button{min-w
 [data-app-shell-surface-backing]::after{content:"";box-shadow:inset 0 0 0 1px gray}
 .sticky.bg-surface{background:white}
 [class~="after:from-surface"]::after{content:"";background:linear-gradient(white,transparent)}</style>
-<aside class="app-shell-left-panel"><button aria-label="设置">设置</button></aside>
+<div id="shell" style="display:contents"><aside class="app-shell-left-panel"><button aria-label="设置">设置</button></aside>
 <main><div class="thread-scroll-container" data-mcp-app-scroll-host><article data-message-author-role="assistant">合成回复。𠮷，繁體，🙂。<pre>print('test')</pre></article></div>
 <div class="footer-A8ZvKV absolute pointer-events-none"><div data-thread-scroll-footer="true"><div data-thread-composer-backdrop>
 <footer data-composer-surface-variant="default">
 <div id="footer-fade" aria-hidden="true" class="background-uNUrfY fade-AcMqqj absolute pointer-events-none from-surface" style="background-image:linear-gradient(transparent,white)"></div>
 <div id="footer-fill" aria-hidden="true" class="background-uNUrfY surface-nr8PSS absolute pointer-events-none bg-surface" style="background-color:white"></div>
 <div data-composer-body contenteditable="true">合成草稿</div>
-<div data-composer-trailing-controls><button aria-label="发送" data-testid="send-button"><svg width="16" height="16"><path d="M0 0 L16 16"/></svg></button></div></footer></div></div></div></main>
+<div data-composer-trailing-controls><button aria-label="发送" data-testid="send-button"><svg width="16" height="16"><path d="M0 0 L16 16"/></svg></button></div></footer></div></div></div></main></div>
 <output id="result">pending</output><script>window.onerror=()=>{document.querySelector('#result').textContent='error'};
 // Headless DOM dumping advances virtual timers while display frames can be suspended.
 window.requestAnimationFrame=callback=>setTimeout(()=>callback(performance.now()),16);
@@ -195,6 +195,40 @@ window.cancelAnimationFrame=clearTimeout;
  if(!v.context||!port.context('a',v.epoch,[32001,100000]))throw Error('missing current context');
  await sleep(60);
  if(chip().innerText.trim()!=='32%'||!chip().getAttribute('aria-label').includes('32,001'))throw Error('compact context');
+ // Model the paired accessibility attributes placed outside a menu or image
+ // preview. Keep the very same nodes across the periodic 650 ms reconciliation.
+ const shell=document.querySelector('#shell');
+ const kept=['[data-sun-decor]','[data-sun-icon]','[data-sun-fonts]','[data-sun-mini-girl]','[data-sun-context]']
+  .map(selector=>document.querySelector(selector));
+ if(kept.some(n=>!n))throw Error('missing overlay fixture');
+ let detached=false;
+ const removed=new MutationObserver(records=>{
+  if(records.some(r=>[...r.removedNodes].some(n=>kept.includes(n))))detached=true;
+ });
+ removed.observe(document.body,{subtree:true,childList:true});
+ for(const [role,attr,flag] of [['menu','aria-hidden','data-aria-hidden'],['dialog','aria-hidden','data-aria-hidden'],['dialog','inert','data-inert-ed']]){
+  const popup=document.createElement('div');
+  popup.setAttribute('role',role);popup.tabIndex=-1;
+  if(role==='dialog')popup.setAttribute('aria-modal','true');
+  else popup.dataset.radixMenuContent='';
+  popup.style.cssText='position:fixed;inset:40px 50px auto auto;width:260px';
+  popup.innerHTML='<main style="height:300px"><div data-composer-surface-variant><textarea></textarea></div></main>';
+  document.body.append(popup);popup.focus();
+  shell.setAttribute(flag,'true');shell.setAttribute(attr,'true');
+  await sleep(720);
+  const covered=port.view();
+  if(covered.visible||sunroom.state().editorReady||covered.epoch!==v.epoch||chip()?.innerText.trim()!=='32%'||
+     !composerBox.hasAttribute('data-sun-composer')||!shell.querySelector('[data-sun-sidebar]')||
+     shell.getAttribute(attr)!=='true'||popup.querySelector('[data-sun-room],[data-sun-composer]')||
+     kept.some(n=>!n.isConnected))throw Error('lost theme or exposed input under '+role+' '+attr);
+  if(role==='dialog'&&getComputedStyle(kept[3]).visibility!=='hidden')throw Error('pet covers preview');
+  shell.removeAttribute(attr);shell.removeAttribute(flag);popup.remove();
+  await sleep(60);
+  if(!port.view().visible||!sunroom.state().editorReady||port.view().epoch!==v.epoch||
+     getComputedStyle(kept[3]).visibility==='hidden'||chip()?.innerText.trim()!=='32%')throw Error('overlay recovery');
+ }
+ removed.disconnect();
+ if(detached)throw Error('overlay remounted the theme');
  chip().focus();
  if(!document.querySelector('[data-sun-context-tip]')?.textContent.includes('67,999'))throw Error('keyboard context');
  chip().blur();
@@ -273,6 +307,7 @@ window.cancelAnimationFrame=clearTimeout;
  portal.dataset.aboveComposerPortal='';portal.dataset.aboveComposerConversationId=owner;
  frameOwner.append(portal);
  currentRow.dataset.appActionSidebarThreadId='local:'+owner;
+ portal.setAttribute('aria-hidden','true');
  if(port.view().contextChat!==owner)throw Error('composer portal identity');
  currentRow.dataset.appActionSidebarThreadHostId='remote';
  if(port.view().context||meter())throw Error('remote chat accepted');
@@ -346,8 +381,16 @@ window.cancelAnimationFrame=clearTimeout;
  if(sunroom.state().composerStyled)throw Error('ambiguous editors styled');
  duplicate.remove();await sleep(900);
  if(notice()||!sunroom.state().editorReady)throw Error('transient layout change did not recover quietly');
+ // Plain hiding and actual navigation must still retire inactive controls.
+ for(const [name,value] of [['aria-hidden','true'],['inert',''],['hidden',''],['data-app-shell-active-page','false']]){
+  shell.setAttribute(name,value);await sleep(35);
+  if(sunroom.state().active||meter()||document.querySelector('[data-sun-decor]'))throw Error('inactive page styled '+name);
+  shell.removeAttribute(name);
+  document.dispatchEvent(new Event('visibilitychange'));await sleep(35);
+  if(!sunroom.state().editorReady)throw Error('page recovery '+name);
+ }
  sidebar.hidden=true;await sleep(2600);
- if(notice())throw Error('intentionally collapsed sidebar reported as incompatible');
+ if(notice()||!port.view().visible)throw Error('collapsed sidebar interfered with active chat');
  sidebar.hidden=false;await sleep(800);
  const frame=document.createElement('div');
  frame.dataset.appShellFrame='';
@@ -458,7 +501,7 @@ window.cancelAnimationFrame=clearTimeout;
             import re
             match = re.search(rb'<output id="result">([^<]{0,180})', output.stdout)
             raise RuntimeError(f'Isolated {locale} renderer failed: {output.returncode}, {match.group(1) if match else None}')
-    print('PASS isolated Edge: bilingual settings, context meter, chat switches, five preview actions, reduced motion, scoped native fallbacks and recovery.')
+    print('PASS isolated Edge: bilingual settings, context meter, chat switches, five preview actions, reduced motion, menu and preview overlays, scoped native fallbacks and recovery.')
 
 
 def main(edge):

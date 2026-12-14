@@ -1,8 +1,19 @@
 function wings(canvas,art,s,left,top,key){
- const g=canvas.getContext('2d'),a=art.getContext('2d',{willReadFrequently:true});
+ const g=canvas.getContext('2d');
+ // Batch the two narrow edges into one read. The animated canvas stays on
+ // its normal drawing path, even while the window is being resized.
+ const strip=document.createElement('canvas');
+ strip.width=7;strip.height=art.height;
+ const sample=strip.getContext('2d',{willReadFrequently:true});
+ sample.drawImage(art,1,0,4,art.height,0,0,4,art.height);
+ sample.drawImage(art,1118,0,3,art.height,4,0,3,art.height);
+ const pixels=sample.getImageData(0,0,strip.width,strip.height).data;
  const L=Math.floor(-left/s)-4,R=Math.ceil((canvas.clientWidth-left)/s)+4;
  const night=key==='night',dusk=key==='sunset',sun=night?'#ccdfff':dusk?'#ffe0ac':'#fffaf0';
- const rgb=(x,y)=>{const c=a.getImageData(x,y,3,3).data;return '#'+[0,1,2].map(i=>Math.round((c[i]+c[i+16]+c[i+32])/3).toString(16).padStart(2,'0')).join('')};
+ const rgb=(x,y)=>{
+  const base=(y*strip.width+(x===1118?4:x-1))*4,diagonal=(strip.width+1)*4;
+  return '#'+[base,base+1,base+2].map(i=>Math.round((pixels[i]+pixels[i+diagonal]+pixels[i+2*diagonal])/3).toString(16).padStart(2,'0')).join('');
+ };
  const grad=(x,y,X,Y,...colors)=>{let v=g.createLinearGradient(x,y,X,Y);colors.forEach((c,i)=>v.addColorStop(i/(colors.length-1),c));return v};
  const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
  const path=(d,c,b,w=1)=>{let p=new Path2D(d);if(c){g.fillStyle=c;g.fill(p)}if(b){g.lineWidth=w;g.strokeStyle=b;g.stroke(p)}};

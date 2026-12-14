@@ -1,5 +1,15 @@
 # 晴空之室更新日志
 
+## v0.2.2 · 右键菜单与图片预览修复（2026-12-14）
+
+- **右键时保留窗景。** 在左侧栏打开聊天菜单，背景、侧栏配色、图标和输入框样式会保留。按 Esc 或点空白处收起菜单后，可以直接继续输入。
+- **关闭图片预览时不再重新加载主题。** 查看大图时，聊天的上下文读数会保留。输入框上的小龙娘暂时让开，关闭预览后回到原位。
+- **减少重复绘制。** 打开和收起这些弹窗时，晴空之室会复用已有的图标。宽屏窗景两侧的取色也合并为一次读取。
+
+**安装或升级**　下载并解压 [Sunroom-v0.2.2.zip](https://github.com/sunmy0619/codex-sunroom-theme/releases/download/v0.2.2/Sunroom-v0.2.2.zip)。保存工作，从系统托盘完全退出 Codex，在解压后的目录运行 `python -B manage.py install`，再打开桌面的「晴空之室」。已有设置会保留。
+
+**English**　Sunroom v0.2.2 keeps the theme in place while you use sidebar menus or preview images. Closing a preview preserves the current conversation’s context meter and restores the little dragon. The update also avoids repeated icon scans and batches color sampling for wide windows. To upgrade on Windows, extract the ZIP, quit Codex from the system tray, run `python -B manage.py install` in the extracted folder, and reopen Sunroom.
+
 ## v0.2.1 · 上下文显示修复（2026-12-12）
 
 - **修复部分聊天不显示圆环的问题。** 切换聊天、打开独立窗口或浏览长对话时，即使当前回复还没加载，晴空之室也可以通过输入框和页面信息确认聊天。切换时若标识彼此冲突，圆环会先隐藏，避免显示上一条聊天的用量。
